@@ -1,11 +1,11 @@
-(function(){const a=document.createElement("link").relList;if(a&&a.supports&&a.supports("modulepreload"))return;for(const t of document.querySelectorAll('link[rel="modulepreload"]'))r(t);new MutationObserver(t=>{for(const s of t)if(s.type==="childList")for(const o of s.addedNodes)o.tagName==="LINK"&&o.rel==="modulepreload"&&r(o)}).observe(document,{childList:!0,subtree:!0});function n(t){const s={};return t.integrity&&(s.integrity=t.integrity),t.referrerPolicy&&(s.referrerPolicy=t.referrerPolicy),t.crossOrigin==="use-credentials"?s.credentials="include":t.crossOrigin==="anonymous"?s.credentials="omit":s.credentials="same-origin",s}function r(t){if(t.ep)return;t.ep=!0;const s=n(t);fetch(t.href,s)}})();const T="https://iot-backend-placeholder.onrender.com",m="/api/auth",b="mqtt_auth_token",h="mqtt_user";function S(){return localStorage.getItem(b)}function y(){const e=localStorage.getItem(h);return e?JSON.parse(e):null}function C(){return!!S()}async function p(e,a={}){const n=S(),r={"Content-Type":"application/json"};n&&(r.Authorization=`Bearer ${n}`);const t=window.location.hostname.includes("github.io")?`${T}${e}`:e,s=await fetch(t,{...a,headers:{...r,...a.headers||{}}});if(!s.ok){const o=await s.json().catch(()=>({error:`HTTP Error ${s.status}`}));throw new Error(o.error||"Request failed")}return s.json()}async function k(e,a){const n=await p(`${m}/login`,{method:"POST",body:JSON.stringify({username:e,password:a})});return localStorage.setItem(b,n.token),localStorage.setItem(h,JSON.stringify(n.user)),n}async function $(e,a){const n=await p(`${m}/register`,{method:"POST",body:JSON.stringify({username:e,password:a})});return localStorage.setItem(b,n.token),localStorage.setItem(h,JSON.stringify(n.user)),n}function A(){localStorage.removeItem(b),localStorage.removeItem(h)}async function P(){const e=await p(`${m}/me`);return localStorage.setItem(h,JSON.stringify(e.user)),e.user}async function B(){return p(`${m}/users`)}async function M(e,a){return p(`${m}/users`,{method:"POST",body:JSON.stringify({username:e,password:a})})}async function z(e){return p(`${m}/users/${e}`,{method:"DELETE"})}async function D(e){return(await p(`${m}/users/${e}/regenerate`,{method:"POST"})).secret_code}async function O(){return p("/api/broker/status")}function U(){const e=document.getElementById("app");let a=!1;function n(){e.innerHTML=`
+(function(){const t=document.createElement("link").relList;if(t&&t.supports&&t.supports("modulepreload"))return;for(const n of document.querySelectorAll('link[rel="modulepreload"]'))r(n);new MutationObserver(n=>{for(const s of n)if(s.type==="childList")for(const o of s.addedNodes)o.tagName==="LINK"&&o.rel==="modulepreload"&&r(o)}).observe(document,{childList:!0,subtree:!0});function a(n){const s={};return n.integrity&&(s.integrity=n.integrity),n.referrerPolicy&&(s.referrerPolicy=n.referrerPolicy),n.crossOrigin==="use-credentials"?s.credentials="include":n.crossOrigin==="anonymous"?s.credentials="omit":s.credentials="same-origin",s}function r(n){if(n.ep)return;n.ep=!0;const s=a(n);fetch(n.href,s)}})();const m="/api/auth",b="mqtt_auth_token",h="mqtt_user",I="mqtt_backend_url";function k(){return localStorage.getItem(b)}function y(){const e=localStorage.getItem(h);return e?JSON.parse(e):null}function E(){return!!k()}function L(){const e=localStorage.getItem(I);return e||(window.location.hostname.includes("github.io")?"http://localhost:3000":"")}function A(e){const t=e.trim().replace(/\/+$/,"");localStorage.setItem(I,t)}async function p(e,t={}){const a=k(),r={"Content-Type":"application/json"};a&&(r.Authorization=`Bearer ${a}`);const n=L(),s=e.startsWith("http")?e:`${n}${e}`,o=await fetch(s,{...t,headers:{...r,...t.headers||{}}});if(!o.ok){const i=await o.json().catch(()=>({error:`HTTP Error ${o.status}`}));throw new Error(i.error||"Request failed")}return o.json()}async function B(e,t){const a=await p(`${m}/login`,{method:"POST",body:JSON.stringify({username:e,password:t})});return localStorage.setItem(b,a.token),localStorage.setItem(h,JSON.stringify(a.user)),a}async function P(e,t){const a=await p(`${m}/register`,{method:"POST",body:JSON.stringify({username:e,password:t})});return localStorage.setItem(b,a.token),localStorage.setItem(h,JSON.stringify(a.user)),a}function U(){localStorage.removeItem(b),localStorage.removeItem(h)}async function z(){const e=await p(`${m}/me`);return localStorage.setItem(h,JSON.stringify(e.user)),e.user}async function M(){return p(`${m}/users`)}async function D(e,t){return p(`${m}/users`,{method:"POST",body:JSON.stringify({username:e,password:t})})}async function O(e){return p(`${m}/users/${e}`,{method:"DELETE"})}async function _(e){return(await p(`${m}/users/${e}/regenerate`,{method:"POST"})).secret_code}async function N(){return p("/api/broker/status")}function H(){const e=document.getElementById("app");let t=!1;function a(){e.innerHTML=`
       <div class="auth-page">
         <div class="auth-card glass-strong">
           <div class="auth-title">
             <span class="auth-icon">📡</span>
             <span class="auth-app-name">MQTT Control Center</span>
           </div>
-          <p class="auth-subtitle">${a?"Create your account to get started":"Sign in to your control panel"}</p>
+          <p class="auth-subtitle">${t?"Create your account to get started":"Sign in to your control panel"}</p>
 
           <form class="auth-form" id="auth-form">
             <div class="auth-field">
@@ -27,12 +27,12 @@
                 id="auth-password"
                 class="input-field"
                 placeholder="Enter your password"
-                autocomplete="${a?"new-password":"current-password"}"
+                autocomplete="${t?"new-password":"current-password"}"
                 required
               />
             </div>
 
-            ${a?`
+            ${t?`
               <div class="auth-field">
                 <label for="auth-confirm-password">Confirm Password</label>
                 <input
@@ -48,17 +48,33 @@
 
             <div class="auth-error" id="auth-error"></div>
 
-            <button type="submit" class="btn btn-primary auth-btn" id="auth-submit-btn">
-              <span class="btn-text">${a?"Create Account":"Sign In"}</span>
+            <!-- Connection Settings -->
+            <details style="margin: 10px 0; font-size: 0.8rem; color: var(--text-secondary); cursor: pointer; text-align: left;">
+              <summary style="outline: none; color: var(--accent-secondary); margin-bottom: 5px;">🔧 Connection Settings</summary>
+              <div class="auth-field" style="margin-top: 5px; margin-bottom: 0;">
+                <label for="auth-backend-url" style="font-size: 0.7rem;">Backend API URL</label>
+                <input
+                  type="text"
+                  id="auth-backend-url"
+                  class="input-field"
+                  value="${L()}"
+                  placeholder="e.g. http://localhost:3000"
+                  style="padding: 0.45rem 0.65rem; font-size: 0.8rem;"
+                />
+              </div>
+            </details>
+
+            <button type="submit" class="btn btn-primary auth-btn" id="auth-submit-btn" style="margin-top: 15px;">
+              <span class="btn-text">${t?"Create Account":"Sign In"}</span>
             </button>
           </form>
 
           <p class="auth-toggle">
-            ${a?'Already have an account? <a id="auth-toggle-link">Sign In</a>':`Don't have an account? <a id="auth-toggle-link">Register</a>`}
+            ${t?'Already have an account? <a id="auth-toggle-link">Sign In</a>':`Don't have an account? <a id="auth-toggle-link">Register</a>`}
           </p>
         </div>
       </div>
-    `,r()}function r(){const o=document.getElementById("auth-form");document.getElementById("auth-toggle-link").addEventListener("click",c=>{c.preventDefault(),a=!a,n()}),o.addEventListener("submit",async c=>{c.preventDefault();const d=document.getElementById("auth-username").value.trim(),l=document.getElementById("auth-password").value,u=document.getElementById("auth-error"),f=document.getElementById("auth-submit-btn");if(!d||!l){t(u,"Please fill in all fields");return}if(a){const w=document.getElementById("auth-confirm-password").value;if(l!==w){t(u,"Passwords do not match");return}if(l.length<3){t(u,"Password must be at least 3 characters");return}}f.classList.add("loading"),s(u);try{a?await $(d,l):await k(d,l),window.location.hash="#/dashboard"}catch(w){t(u,w.message||"An error occurred"),f.classList.remove("loading")}})}function t(o,i){o.textContent=i,o.classList.add("visible")}function s(o){o.textContent="",o.classList.remove("visible")}n()}function N(e){return`
+    `,r()}function r(){const o=document.getElementById("auth-form");document.getElementById("auth-toggle-link").addEventListener("click",c=>{c.preventDefault(),t=!t,a()}),o.addEventListener("submit",async c=>{c.preventDefault();const d=document.getElementById("auth-username").value.trim(),l=document.getElementById("auth-password").value,u=document.getElementById("auth-error"),f=document.getElementById("auth-submit-btn");if(!d||!l){n(u,"Please fill in all fields");return}if(t){const w=document.getElementById("auth-confirm-password").value;if(l!==w){n(u,"Passwords do not match");return}if(l.length<3){n(u,"Password must be at least 3 characters");return}}const C=document.getElementById("auth-backend-url");C&&A(C.value),f.classList.add("loading"),s(u);try{t?await P(d,l):await B(d,l),window.location.hash="#/dashboard"}catch(w){n(u,w.message||"An error occurred"),f.classList.remove("loading")}})}function n(o,i){o.textContent=i,o.classList.add("visible")}function s(o){o.textContent="",o.classList.remove("visible")}a()}function F(e){return`
     <header class="header" id="header">
       <div class="header-left">
         <span class="header-icon">📡</span>
@@ -74,9 +90,9 @@
         </button>
       </div>
     </header>
-  `}let g=null,v=!1;function I(){const e=document.getElementById("app"),a=y();if(!a){window.location.hash="#/login";return}g&&(clearInterval(g),g=null),e.innerHTML=`
+  `}let g=null,v=!1;function T(){const e=document.getElementById("app"),t=y();if(!t){window.location.hash="#/login";return}g&&(clearInterval(g),g=null),e.innerHTML=`
     <div class="app-layout no-sidebar">
-      ${N(a.username)}
+      ${F(t.username)}
 
       <main class="main-content" style="max-width: 1200px; margin: 0 auto; width: 100%;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xl);">
@@ -100,7 +116,7 @@
               
               <div class="settings-row">
                 <span class="setting-label">Username</span>
-                <span class="setting-value" style="font-family: inherit; font-weight: 600;">${a.username}</span>
+                <span class="setting-value" style="font-family: inherit; font-weight: 600;">${t.username}</span>
               </div>
               
               <div class="settings-row" style="flex-direction: column; align-items: flex-start; gap: var(--space-xs);">
@@ -203,16 +219,16 @@
         </div>
       </main>
     </div>
-  `,E(),g=window.setInterval(E,3e3),x(),_(a.id)}function _(e){const a=document.getElementById("header-logout-btn");a==null||a.addEventListener("click",()=>{g&&clearInterval(g),A(),window.location.hash="#/login"});const n=document.getElementById("btn-toggle-secret"),r=document.getElementById("secret-code-display");n==null||n.addEventListener("click",()=>{const i=y();!i||!r||!n||(v=!v,v?(r.textContent=i.secret_code,n.textContent="🙈 Hide"):(r.textContent="••••••••••••••••••••••••••••••••",n.textContent="👁 Show"))});const t=document.getElementById("btn-copy-secret");t==null||t.addEventListener("click",()=>{const i=y();!i||!t||navigator.clipboard.writeText(i.secret_code).then(()=>{const c=t.innerHTML;t.innerHTML="✓ Copied!",t.classList.add("glow"),setTimeout(()=>{t.innerHTML=c,t.classList.remove("glow")},1500)})});const s=document.getElementById("btn-regen-secret");s==null||s.addEventListener("click",()=>{confirm("Are you sure you want to regenerate your secret code? Your current clients using this code will be disconnected.")&&D(e).then(i=>{P().then(()=>{const c=y();c&&r&&(v&&(r.textContent=c.secret_code),alert("Secret code regenerated successfully! Copy the new secret code."),I())})}).catch(i=>{alert("Failed to regenerate secret code: "+i.message)})});const o=document.getElementById("btn-create-user");o==null||o.addEventListener("click",()=>{const i=document.getElementById("new-username"),c=document.getElementById("new-password"),d=document.getElementById("create-user-error");if(!i||!c||!d)return;const l=i.value.trim(),u=c.value;if(d.style.display="none",l.length<3){d.textContent="Username must be at least 3 characters long.",d.style.display="block";return}if(u.length<6){d.textContent="Password must be at least 6 characters long.",d.style.display="block";return}o.textContent="Creating...",o.setAttribute("disabled","true"),M(l,u).then(()=>{i.value="",c.value="",o.textContent="➕ Create User",o.removeAttribute("disabled"),x()}).catch(f=>{o.textContent="➕ Create User",o.removeAttribute("disabled"),d.textContent=f.message||"Failed to create user account.",d.style.display="block"})})}function x(){const e=document.getElementById("accounts-table-body");if(!e)return;const a=y();B().then(n=>{if(n.length===0){e.innerHTML=`
+  `,S(),g=window.setInterval(S,3e3),x(),R(t.id)}function R(e){const t=document.getElementById("header-logout-btn");t==null||t.addEventListener("click",()=>{g&&clearInterval(g),U(),window.location.hash="#/login"});const a=document.getElementById("btn-toggle-secret"),r=document.getElementById("secret-code-display");a==null||a.addEventListener("click",()=>{const i=y();!i||!r||!a||(v=!v,v?(r.textContent=i.secret_code,a.textContent="🙈 Hide"):(r.textContent="••••••••••••••••••••••••••••••••",a.textContent="👁 Show"))});const n=document.getElementById("btn-copy-secret");n==null||n.addEventListener("click",()=>{const i=y();!i||!n||navigator.clipboard.writeText(i.secret_code).then(()=>{const c=n.innerHTML;n.innerHTML="✓ Copied!",n.classList.add("glow"),setTimeout(()=>{n.innerHTML=c,n.classList.remove("glow")},1500)})});const s=document.getElementById("btn-regen-secret");s==null||s.addEventListener("click",()=>{confirm("Are you sure you want to regenerate your secret code? Your current clients using this code will be disconnected.")&&_(e).then(i=>{z().then(()=>{const c=y();c&&r&&(v&&(r.textContent=c.secret_code),alert("Secret code regenerated successfully! Copy the new secret code."),T())})}).catch(i=>{alert("Failed to regenerate secret code: "+i.message)})});const o=document.getElementById("btn-create-user");o==null||o.addEventListener("click",()=>{const i=document.getElementById("new-username"),c=document.getElementById("new-password"),d=document.getElementById("create-user-error");if(!i||!c||!d)return;const l=i.value.trim(),u=c.value;if(d.style.display="none",l.length<3){d.textContent="Username must be at least 3 characters long.",d.style.display="block";return}if(u.length<6){d.textContent="Password must be at least 6 characters long.",d.style.display="block";return}o.textContent="Creating...",o.setAttribute("disabled","true"),D(l,u).then(()=>{i.value="",c.value="",o.textContent="➕ Create User",o.removeAttribute("disabled"),x()}).catch(f=>{o.textContent="➕ Create User",o.removeAttribute("disabled"),d.textContent=f.message||"Failed to create user account.",d.style.display="block"})})}function x(){const e=document.getElementById("accounts-table-body");if(!e)return;const t=y();M().then(a=>{if(a.length===0){e.innerHTML=`
           <tr>
             <td colspan="4" style="text-align: center; padding: var(--space-xl); color: var(--text-muted);">
               No registered accounts found
             </td>
           </tr>
-        `;return}e.innerHTML=n.map(r=>{const t=a&&a.id===r.id,s=new Date(r.created_at).toLocaleDateString(void 0,{year:"numeric",month:"short",day:"numeric"});return`
+        `;return}e.innerHTML=a.map(r=>{const n=t&&t.id===r.id,s=new Date(r.created_at).toLocaleDateString(void 0,{year:"numeric",month:"short",day:"numeric"});return`
             <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.03); transition: background 0.2s;">
-              <td style="padding: var(--space-md); font-weight: 500; color: ${t?"var(--accent-secondary)":"var(--text-primary)"};">
-                ${r.username} ${t?'<span class="badge badge-success" style="font-size:0.6rem; padding:1px 4px; margin-left:4px;">You</span>':""}
+              <td style="padding: var(--space-md); font-weight: 500; color: ${n?"var(--accent-secondary)":"var(--text-primary)"};">
+                ${r.username} ${n?'<span class="badge badge-success" style="font-size:0.6rem; padding:1px 4px; margin-left:4px;">You</span>':""}
               </td>
               <td style="padding: var(--space-md); font-family: monospace; font-size: 0.8rem; color: var(--text-secondary);">
                 <span id="secret-cell-${r.id}" style="user-select: all;">${r.secret_code}</span>
@@ -222,23 +238,23 @@
                 ${s}
               </td>
               <td style="padding: var(--space-md); text-align: right;">
-                <button class="btn btn-danger btn-sm" data-delete-id="${r.id}" ${t?'disabled style="opacity: 0.4; cursor: not-allowed;" title="You cannot delete yourself"':""}>
+                <button class="btn btn-danger btn-sm" data-delete-id="${r.id}" ${n?'disabled style="opacity: 0.4; cursor: not-allowed;" title="You cannot delete yourself"':""}>
                   ✕ Delete
                 </button>
               </td>
             </tr>
-          `}).join(""),e.querySelectorAll("button[data-delete-id]").forEach(r=>{const t=parseInt(r.dataset.deleteId||"",10);isNaN(t)||r.addEventListener("click",()=>{confirm("Are you sure you want to delete this user account? This cannot be undone.")&&z(t).then(()=>{x()}).catch(s=>{alert("Failed to delete user account: "+s.message)})})})}).catch(n=>{e.innerHTML=`
+          `}).join(""),e.querySelectorAll("button[data-delete-id]").forEach(r=>{const n=parseInt(r.dataset.deleteId||"",10);isNaN(n)||r.addEventListener("click",()=>{confirm("Are you sure you want to delete this user account? This cannot be undone.")&&O(n).then(()=>{x()}).catch(s=>{alert("Failed to delete user account: "+s.message)})})})}).catch(a=>{e.innerHTML=`
         <tr>
           <td colspan="4" style="text-align: center; padding: var(--space-xl); color: var(--accent-red);">
-            Failed to load users: ${n.message}
+            Failed to load users: ${a.message}
           </td>
         </tr>
-      `})}function E(){const e=document.getElementById("clients-table-container"),a=document.getElementById("client-count-badge");!e||!a||O().then(n=>{const r=n.connected_clients||[];if(a.textContent=String(r.length),r.length===0){e.innerHTML=`
+      `})}function S(){const e=document.getElementById("clients-table-container"),t=document.getElementById("client-count-badge");!e||!t||N().then(a=>{const r=a.connected_clients||[];if(t.textContent=String(r.length),r.length===0){e.innerHTML=`
           <div class="empty-state">
             <span class="empty-icon">🔌</span>
             <span>No devices connected to the broker</span>
           </div>
-        `;return}const t=`
+        `;return}const n=`
         <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem;">
           <thead>
             <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-muted);">
@@ -264,5 +280,5 @@
                 `}).join("")}
           </tbody>
         </table>
-      `;e.innerHTML=t}).catch(n=>{console.error("Failed to poll broker status:",n)})}function L(){const e=window.location.hash||"#/login";if(!C()&&e!=="#/login"){window.location.hash="#/login";return}if(C()&&e==="#/login"){window.location.hash="#/dashboard";return}switch(e){case"#/login":U();break;case"#/dashboard":I();break;default:window.location.hash="#/dashboard"}}window.addEventListener("hashchange",L);window.addEventListener("DOMContentLoaded",L);
-//# sourceMappingURL=index-DgUbAnv4.js.map
+      `;e.innerHTML=n}).catch(a=>{console.error("Failed to poll broker status:",a)})}function $(){const e=window.location.hash||"#/login";if(!E()&&e!=="#/login"){window.location.hash="#/login";return}if(E()&&e==="#/login"){window.location.hash="#/dashboard";return}switch(e){case"#/login":H();break;case"#/dashboard":T();break;default:window.location.hash="#/dashboard"}}window.addEventListener("hashchange",$);window.addEventListener("DOMContentLoaded",$);
+//# sourceMappingURL=index-CpENPZ-l.js.map
