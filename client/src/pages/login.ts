@@ -1,4 +1,4 @@
-import { login, register } from '../auth';
+import { login, register, getBackendUrl, setBackendUrl } from '../auth';
 
 export function renderLoginPage(): void {
   const app = document.getElementById('app')!;
@@ -55,7 +55,23 @@ export function renderLoginPage(): void {
 
             <div class="auth-error" id="auth-error"></div>
 
-            <button type="submit" class="btn btn-primary auth-btn" id="auth-submit-btn">
+            <!-- Connection Settings -->
+            <details style="margin: 10px 0; font-size: 0.8rem; color: var(--text-secondary); cursor: pointer; text-align: left;">
+              <summary style="outline: none; color: var(--accent-secondary); margin-bottom: 5px;">🔧 Connection Settings</summary>
+              <div class="auth-field" style="margin-top: 5px; margin-bottom: 0;">
+                <label for="auth-backend-url" style="font-size: 0.7rem;">Backend API URL</label>
+                <input
+                  type="text"
+                  id="auth-backend-url"
+                  class="input-field"
+                  value="${getBackendUrl()}"
+                  placeholder="e.g. http://localhost:3000"
+                  style="padding: 0.45rem 0.65rem; font-size: 0.8rem;"
+                />
+              </div>
+            </details>
+
+            <button type="submit" class="btn btn-primary auth-btn" id="auth-submit-btn" style="margin-top: 15px;">
               <span class="btn-text">${isRegisterMode ? 'Create Account' : 'Sign In'}</span>
             </button>
           </form>
@@ -107,6 +123,12 @@ export function renderLoginPage(): void {
           showError(errorEl, 'Password must be at least 3 characters');
           return;
         }
+      }
+
+      // Save connection settings
+      const backendUrlInput = document.getElementById('auth-backend-url') as HTMLInputElement | null;
+      if (backendUrlInput) {
+        setBackendUrl(backendUrlInput.value);
       }
 
       // Loading state

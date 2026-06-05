@@ -1,9 +1,7 @@
-// Replace this with your actual deployed Render/Railway backend URL in production
-const BACKEND_URL = 'https://iot-backend-placeholder.onrender.com';
-
 const API_BASE = '/api/auth';
 const TOKEN_KEY = 'mqtt_auth_token';
 const USER_KEY = 'mqtt_user';
+const BACKEND_URL_KEY = 'mqtt_backend_url';
 
 interface AuthResponse {
   token: string;
@@ -23,6 +21,18 @@ export function isAuthenticated(): boolean {
   return !!getToken();
 }
 
+export function getBackendUrl(): string {
+  const saved = localStorage.getItem(BACKEND_URL_KEY);
+  if (saved) return saved;
+  // Default to local server if on GitHub Pages, otherwise empty (relative path)
+  return window.location.hostname.includes('github.io') ? 'http://localhost:3000' : '';
+}
+
+export function setBackendUrl(url: string): void {
+  const cleanUrl = url.trim().replace(/\/+$/, ''); // remove trailing slash
+  localStorage.setItem(BACKEND_URL_KEY, cleanUrl);
+}
+
 export async function apiFetch(url: string, options: RequestInit = {}): Promise<any> {
   const token = getToken();
   const headers: Record<string, string> = {
@@ -32,10 +42,9 @@ export async function apiFetch(url: string, options: RequestInit = {}): Promise<
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  // Resolve absolute API URL when running on GitHub Pages
-  const targetUrl = window.location.hostname.includes('github.io')
-    ? `${BACKEND_URL}${url}`
-    : url;
+  // Resolve API URL
+  const backend = getBackendUrl();
+  const targetUrl = url.startsWith('http') ? url : `${backend}${url}`;
 
   const res = await fetch(targetUrl, {
     ...options,
