@@ -1,0 +1,30 @@
+{
+  "name": "MQTT Control Center",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-20-bullseye",
+  
+  // Forward ports from the container to the host
+  "forwardPorts": [5173, 3000, 8080, 1883],
+  
+  // Configure port properties (labels and defaults)
+  "portsAttributes": {
+    "5173": {
+      "label": "Web UI (Frontend)",
+      "onAutoForward": "openBrowser"
+    },
+    "3000": {
+      "label": "Express API (Backend)",
+      "onAutoForward": "ignore"
+    },
+    "8080": {
+      "label": "MQTT Broker (WebSocket)",
+      "onAutoForward": "ignore"
+    },
+    "1883": {
+      "label": "MQTT Broker (TCP)",
+      "onAutoForward": "ignore"
+    }
+  },
+
+  // Automatically install all package dependencies when the container is built
+  "postCreateCommand": "npm install && npm run install:all"
+}
